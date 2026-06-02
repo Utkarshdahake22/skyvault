@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyVault — Cloud Storage</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">☁︎ </span>
+      <span class="logo-text">SkyVault</span>
+    </div>
+    <nav class="nav">
+      <a href="#" class="nav-item active" data-section="all">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>All Files</span>
+      </a>
+      <a href="#" class="nav-item" data-section="images">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Images</span>
+      </a>
+      <a href="#" class="nav-item" data-section="documents">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Documents</span>
+      </a>
+      <a href="#" class="nav-item" data-section="videos">
+        <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Videos</span>
+      </a>
+      <a href="#" class="nav-item" data-section="other">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Other</span>
+      </a>
+    </nav>
+
+    <div class="storage-meter">
+      <div class="storage-label">
+        <span>Storage</span>
+        <span class="storage-pct" id="storage-pct">0%</span>
+      </div>
+      <div class="storage-bar">
+        <div class="storage-fill" id="storage-fill" style="width:0%"></div>
+      </div>
+      <p class="storage-detail" id="storage-detail">0 MB of 5 GB used</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search your vault…" />
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="view-toggle" title="Toggle view">
+          <svg id="view-icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <svg id="view-icon-list" viewBox="0 0 24 24" style="display:none"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <div class="avatar">UD</div>
+      </div>
+    </header>
+
+    <section class="upload-section">
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-inner">
+          <div class="upload-orbit">
+            <span class="orbit-dot d1"></span>
+            <span class="orbit-dot d2"></span>
+            <span class="orbit-dot d3"></span>
+            <svg class="upload-cloud" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          </div>
+          <p class="upload-title">Drop files here</p>
+          <p class="upload-sub">or <label for="file-input" class="upload-browse">browse files</label></p>
+          <input type="file" id="file-input" multiple hidden />
+          <p class="upload-hint">Connects to <strong>my-file-storage0001</strong> S3 bucket</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWS Config banner -->
+    <div class="config-banner" id="config-banner">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>AWS credentials not configured. <button class="link-btn" id="open-settings">Set up credentials</button> to enable uploads.</span>
+      <button class="close-banner" id="close-banner">✕</button>
+    </div>
+
+    <!-- Files section -->
+    <section class="files-section">
+      <div class="files-header">
+        <h2 class="files-title" id="files-title">All Files</h2>
+        <div class="sort-wrap">
+          <label>Sort by</label>
+          <select id="sort-select">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="size-desc">Largest first</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="files-grid" id="files-grid">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">🗂</div>
+          <p>Your vault is empty.</p>
+          <p class="empty-sub">Upload files to get started.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Upload panel -->
+  <div class="upload-progress-panel" id="progress-panel">
+    <div class="progress-header">
+      <span>Uploading <span id="upload-count">0</span> file(s)</span>
+      <button id="close-progress">✕</button>
+    </div>
+    <div id="progress-list"></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>AWS Configuration</h3>
+        <button class="modal-close" id="close-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Enter your AWS credentials to connect to <strong>my-file-storage0001</strong>.</p>
+        <div class="field">
+          <label>AWS Access Key ID</label>
+          <input type="text" id="aws-key" placeholder="AKIAIOSFODNN7EXAMPLE" />
+        </div>
+        <div class="field">
+          <label>AWS Secret Access Key</label>
+          <input type="password" id="aws-secret" placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" />
+        </div>
+        <div class="field">
+          <label>AWS Region</label>
+          <select id="aws-region">
+            <option value="us-east-1">US East (N. Virginia) — us-east-1</option>
+            <option value="us-east-2">US East (Ohio) — us-east-2</option>
+            <option value="us-west-1">US West (N. California) — us-west-1</option>
+            <option value="us-west-2">US West (Oregon) — us-west-2</option>
+            <option value="ap-south-1">Asia Pacific (Mumbai) — ap-south-1</option>
+            <option value="ap-southeast-1">Asia Pacific (Singapore) — ap-southeast-1</option>
+            <option value="eu-west-1">Europe (Ireland) — eu-west-1</option>
+            <option value="eu-central-1">Europe (Frankfurt) — eu-central-1</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bucket Name</label>
+          <input type="text" value="my-file-storage0001" readonly style="opacity:0.5;cursor:not-allowed" />
+        </div>
+        <div id="test-result" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;font-size:0.82rem;"></div>
+        <p class="modal-note">💡 Your IAM user needs <strong>s3:PutObject, s3:DeleteObject permissions on <strong>my-file-storage0001</strong>. Also enable CORS on the bucket.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancel-settings">Cancel</button>
+        <button class="btn-primary" id="save-settings">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File detail  -->
+  <div class="modal-overlay" id="file-modal">
+    <div class="modal modal-file">
+      <div class="modal-header">
+        <h3 id="file-modal-name">filename.pdf</h3>
+        <button class="modal-close" id="close-file-modal">✕</button>
+      </div>
+      <div class="modal-body file-detail-body">
+        <div class="file-preview-area" id="file-preview-area">
+          <div class="big-file-icon" id="big-file-icon">📄</div>
+        </div>
+        <div class="file-meta">
+          <div class="meta-row"><span>Type</span><span id="fm-type">—</span></div>
+          <div class="meta-row"><span>Size</span><span id="fm-size">—</span></div>
+          <div class="meta-row"><span>Uploaded</span><span id="fm-date">—</span></div>
+          <div class="meta-row"><span>S3 Key</span><span id="fm-key" class="mono">—</span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="delete-file-btn">Delete</button>
+        <button class="btn-primary" id="download-file-btn">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
